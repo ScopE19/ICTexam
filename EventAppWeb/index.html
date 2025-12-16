@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Event App</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      padding-top: 40px;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 25px;
+      width: 320px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #add { background: #4caf50; color: white; }
+    #list { background: #2196f3; color: white; }
+    #get { background: #9c27b0; color: white; }
+    #update { background: #ff9800; color: white; }
+    #delete { background: #f44336; color: white; }
+
+    ul {
+      margin-top: 20px;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Event Management</h2>
+
+  <input id="title" placeholder="Title">
+  <input id="description" placeholder="Description">
+  <input id="date" type="date">
+  <input id="location" placeholder="Location">
+  <input id="eventId" placeholder="Event ID (update/delete)">
+
+  <div class="buttons">
+    <button id="add">Add</button>
+    <button id="list">List</button>
+    <button id="get">Get by ID</button>
+    <button id="update">Update</button>
+    <button id="delete">Delete</button>
+  </div>
+
+  <ul id="events"></ul>
+</div>
+
+</body>
+</html>
+
+<script>
+const API = "http://localhost:3000/events";
+
+
+$("#add").click(() => {
+  $.ajax({
+    url: API,
+    type: "POST",
+    contentType: "application/json",
+    data: JSON.stringify({
+      title: $("#title").val(),
+      description: $("#description").val(),
+      event_date: $("#date").val(),
+      location: $("#location").val()
+    }),
+    success: () => alert("Event added")
+  });
+});
+
+
+$("#list").click(() => {
+  $.get(API, (data) => {
+    $("#events").empty();
+    data.forEach(e => {
+      $("#events").append(
+        `<li>${e.id} | ${e.title} | ${e.location}</li>`
+      );
+    });
+  });
+});
+
+$("#get").click(() => {
+  const id = $("#eventId").val();
+
+  if (!id) {
+    alert("Please enter Event ID");
+    return;
+  }
+
+  $.get(API + "/" + id, (e) => {
+    $("#events").empty();
+    $("#events").append(
+      `<li>${e.id} | ${e.title} | ${e.description} | ${e.location}</li>`
+    );
+  }).fail(() => {
+    alert("Event not found");
+  });
+});
+
+
+$("#update").click(() => {
+  const id = $("#eventId").val();
+  $.ajax({
+    url: API + "/" + id,
+    type: "PUT",
+    contentType: "application/json",
+    data: JSON.stringify({
+      title: $("#title").val(),
+      description: $("#description").val(),
+      event_date: $("#date").val(),
+      location: $("#location").val()
+    }),
+    success: () => alert("Event updated")
+  });
+});
+
+
+$("#delete").click(() => {
+  const id = $("#eventId").val();
+  $.ajax({
+    url: API + "/" + id,
+    type: "DELETE",
+    success: () => alert("Event deleted")
+  });
+});
+</script>
+
+</body>
+</html>
